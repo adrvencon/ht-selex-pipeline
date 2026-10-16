@@ -2,7 +2,4 @@ data/raw/
 *.fastq
 *.fastq.gz
 
-results/*
-!results/tables/
-
 logs/
