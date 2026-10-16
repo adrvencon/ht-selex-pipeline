@@ -9,8 +9,5 @@ Análisis de datos de NGS de un SELEX de aptámeros frente a microbiota de pacie
 
 ## Estructura
 
-- config/: tabla de muestras y cebadores
-- data/raw/: FASTQ originales
-- scripts/: un script por paso del análisis
 - results/: salidas de cada paso
 - docs/: otros archivos y notas
