@@ -8,3 +8,7 @@ dependencies:
   - cutadapt=5.2
   - vsearch=2.32.0
   - seqkit=2.14.0
+  - snakemake=3.11.2
+  - pandas=9.24.0
+  - matplotlib=3.0.6
+
