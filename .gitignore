@@ -7,5 +7,6 @@ data/raw/
 
 results/*
 !results/tables/
+!results/.gitkeep
 
 .snakemake/
