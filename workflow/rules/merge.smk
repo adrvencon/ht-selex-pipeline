@@ -13,7 +13,7 @@ rule merge:
     log: "logs/{sample}.merge.log"
     shell:
         "vsearch --fastq_mergepairs {input.r1} --reverse {input.r2} "
-        "--fastq_minovlen {params.minovlen} --fastq_maxdiffs {params.maxdiffs} "
+        "--fastq_minovlen {params.minovlen} --fastq_maxdiffs {params.maxdiffs} --fastq_allowmergestagger "
         "--fastqout {output.merged} "
         "--fastqout_notmerged_fwd {output.nm1} --fastqout_notmerged_rev {output.nm2} "
         "--threads {threads} --log {log}"
