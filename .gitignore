@@ -5,4 +5,7 @@ data/raw/
 /logs/*
 !/logs/.gitkeep
 
+results/*
+!results/tables/
+
 .snakemake/

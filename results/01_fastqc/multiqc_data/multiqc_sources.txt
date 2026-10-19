@@ -1,5 +1,0 @@
-Module	Section	Sample Name	Source
-FastQC	all_sections	APT4-03_S3_R1_001	/home/adrvencon/projects/aptamers-turbo/results/01_fastqc/APT4-03_S3_R1_001_fastqc.zip
-FastQC	all_sections	APT4-03_S3_R2_001	/home/adrvencon/projects/aptamers-turbo/results/01_fastqc/APT4-03_S3_R2_001_fastqc.zip
-FastQC	all_sections	APT4-04_S4_R1_001	/home/adrvencon/projects/aptamers-turbo/results/01_fastqc/APT4-04_S4_R1_001_fastqc.zip
-FastQC	all_sections	APT4-04_S4_R2_001	/home/adrvencon/projects/aptamers-turbo/results/01_fastqc/APT4-04_S4_R2_001_fastqc.zip
