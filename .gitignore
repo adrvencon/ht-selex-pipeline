@@ -2,6 +2,7 @@ data/raw/
 *.fastq
 *.fastq.gz
 
-logs/
+/logs/*
+!/logs/.gitkeep
 
 .snakemake/
