@@ -1,1 +1,2 @@
 include: "rules/merge.smk"
+include: "rules/trim.smk"
