@@ -44,7 +44,7 @@ El número de núcleos puede ajustarse según los recursos disponibles.
 ## Estructura del repositorio
 
 ```text
-.
+aptamers-turbo
 ├── workflow/
 │   └── rules/       # Reglas que definen los pasos del pipeline
 ├── logs/            # Registros de ejecución y mensajes de los procesos
