@@ -1,0 +1,4 @@
+filter:
+  min_len: 38
+  max_len: 42
+  max_n: 0
