@@ -10,3 +10,4 @@ results/*
 !results/.gitkeep
 
 .snakemake/
+results/tables/counts_long.tsv
