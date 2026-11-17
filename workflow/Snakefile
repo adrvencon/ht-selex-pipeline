@@ -1,4 +1,9 @@
 configfile: "config/config.yaml"
+
+rule all:
+    input:
+        f"results/tables/enrichment_{config['compare']['round_a']}_vs_{config['compare']['round_b']}.tsv"
+
 include: "rules/merge.smk"
 include: "rules/trim.smk"
 include: "rules/filter.smk"
