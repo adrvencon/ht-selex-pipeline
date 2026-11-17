@@ -2,3 +2,8 @@ filter:
   min_len: 38
   max_len: 42
   max_n: 0
+compare:
+  round_a: 7
+  round_b: 10
+  min_count: 10
+  pseudocount: 1
