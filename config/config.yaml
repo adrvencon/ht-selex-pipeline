@@ -7,3 +7,11 @@ compare:
   round_b: 10
   min_count: 10
   pseudocount: 1
+merge:
+  min_overlap: 15
+  max_diffs: 5
+  allow_stagger: true
+trim:
+  fwd: CCGTGACTTAGGTCCAAG
+  rc_rev: TTGCGCATAAGCCTAACC
+  error_rate: 0.12

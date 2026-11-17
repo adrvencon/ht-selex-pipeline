@@ -5,9 +5,9 @@ rule trim:
         trimmed="results/manual/03_trim/{sample}.trimmed.fastq",
         untrimmed="results/manual/03_trim/{sample}.untrimmed.fastq"
     params:
-        fwd="CCGTGACTTAGGTCCAAG",
-        rc_rev="TTGCGCATAAGCCTAACC",
-        err=0.12
+        fwd=config["trim"]["fwd"],
+        rc_rev=config["trim"]["rc_rev"],
+        err=config["trim"]["error_rate"]
     threads: 4
     log: "logs/{sample}.trim.log"
     shell:
