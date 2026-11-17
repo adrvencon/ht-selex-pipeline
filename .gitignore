@@ -11,3 +11,4 @@ results/*
 
 .snakemake/
 results/tables/counts_long.tsv
+results/tables/enrichment_*.tsv
