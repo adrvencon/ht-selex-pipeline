@@ -59,13 +59,21 @@ conda activate aptamers
 
 ```mermaid
 flowchart LR
-    A[FASTQ<br/>R1 y R2] --> B[merge<br/>vsearch]
-    B --> C[trim<br/>cutadapt]
-    C --> D[filter_reads<br/>cutadapt]
-    D --> E[collapse<br/>vsearch]
-    E --> F[counts_long<br/>pandas]
-    F --> G[compare_rounds<br/>pandas]
-    G --> H[(enrichment<br/>a vs b)]
+    A["FASTQ
+    R1 y R2"] --> B["merge
+    vsearch"]
+    B --> C["trim
+    cutadapt"]
+    C --> D["filter_reads
+    cutadapt"]
+    D --> E["collapse
+    vsearch"]
+    E --> F["counts_long
+    pandas"]
+    F --> G["compare_rounds
+    pandas"]
+    G --> H[("enrichment
+    a vs b")]
 ```
 
 | Paso | Regla | Herramienta | Salida |
