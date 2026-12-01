@@ -1,12 +1,3 @@
-filter:
-  min_len: 38
-  max_len: 42
-  max_n: 0
-compare:
-  round_a: 7
-  round_b: 10
-  min_count: 10
-  pseudocount: 1
 merge:
   min_overlap: 15
   max_diffs: 5
@@ -15,3 +6,20 @@ trim:
   fwd: CCGTGACTTAGGTCCAAG
   rc_rev: TTGCGCATAAGCCTAACC
   error_rate: 0.12
+filter:
+  min_len: 38
+  max_len: 42
+  max_n: 0
+compare:
+  pairs:
+    - [0, 10]
+    - [7, 10]
+  min_count: 10
+  pseudocount: 1
+trajectory:
+  min_count: 3
+  pseudocount: 1
+  min_rounds: 3
+  trend_slope: 0.25
+  spearman_min: 0.5
+  top_n: 20
