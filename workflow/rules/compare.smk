@@ -1,11 +1,14 @@
+wildcard_constraints:
+    a=r"\d+",
+    b=r"\d+"
+
 rule compare_rounds:
     input:
-        "results/tables/counts_long.tsv"
+        a=lambda wc: counts_path(wc.a),
+        b=lambda wc: counts_path(wc.b)
     output:
-        f"results/tables/enrichment_{config['compare']['round_a']}_vs_{config['compare']['round_b']}.tsv"
+        "results/tables/enrichment_{a}_vs_{b}.tsv"
     params:
-        round_a=config["compare"]["round_a"],
-        round_b=config["compare"]["round_b"],
         min_count=config["compare"]["min_count"],
         pseudocount=config["compare"]["pseudocount"]
     script:

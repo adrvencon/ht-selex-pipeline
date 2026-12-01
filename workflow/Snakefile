@@ -1,8 +1,15 @@
 configfile: "config/config.yaml"
 
+include: "rules/common.smk"
+
 rule all:
     input:
-        f"results/tables/enrichment_{config['compare']['round_a']}_vs_{config['compare']['round_b']}.tsv"
+        expand("results/tables/enrichment_{a}_vs_{b}.tsv", zip, a=PAIR_A, b=PAIR_B),
+        "results/tables/trajectories.tsv",
+        "results/tables/read_tracking.tsv",
+        "results/figures/trajectories_gainers.png",
+        "results/figures/trajectories_losers.png",
+        "results/figures/trajectories_heatmap.png"
 
 include: "rules/merge.smk"
 include: "rules/trim.smk"
@@ -10,3 +17,5 @@ include: "rules/filter.smk"
 include: "rules/collapse.smk"
 include: "rules/table.smk"
 include: "rules/compare.smk"
+include: "rules/trajectories.smk"
+include: "rules/tracking.smk"
