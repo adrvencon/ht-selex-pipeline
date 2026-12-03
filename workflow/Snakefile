@@ -4,6 +4,7 @@ include: "rules/common.smk"
 
 rule all:
     input:
+        "results/tables/counts_long.tsv",
         expand("results/tables/enrichment_{a}_vs_{b}.tsv", zip, a=PAIR_A, b=PAIR_B),
         "results/tables/trajectories.tsv",
         "results/tables/read_tracking.tsv",
