@@ -1,4 +1,4 @@
-data/raw/
+data/*
 *.fastq
 *.fastq.gz
 

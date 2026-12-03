@@ -1,7 +1,7 @@
 rule merge:
     input:
-        r1="data/raw/{sample}_R1_001.fastq.gz",
-        r2="data/raw/{sample}_R2_001.fastq.gz"
+        r1="data/{sample}_R1_001.fastq.gz",
+        r2="data/{sample}_R2_001.fastq.gz"
     output:
         merged="results/manual/02_merge/{sample}.merged.fastq",
         nm1="results/manual/02_merge/{sample}.notmerged_R1.fastq",
