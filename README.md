@@ -1,4 +1,4 @@
-<h1 align="center">Aptámeros TURBO</h1>
+<h1 align="center">HT-SELEX Analyzer</h1>
 <p align="center"><b>Pipeline de análisis de HT-SELEX</b></p>
 
 <p align="center">
@@ -7,26 +7,11 @@
   <img alt="Plataforma" src="https://img.shields.io/badge/plataforma-linux-lightgrey">
 </p>
 
-Pipeline reproducible para analizar datos de secuenciación masiva (NGS) de un SELEX de aptámeros. El análisis parte de los FASTQ de cada ronda y llega a una tabla de recuentos normalizados y a una lista de secuencias enriquecidas entre dos rondas.
-
-## Contenido
-
-- [Contenido](#contenido)
-- [Requisitos](#requisitos)
-- [Instalación](#instalación)
-- [Uso](#uso)
-- [Pasos del pipeline](#pasos-del-pipeline)
-- [Parámetros](#parámetros)
-- [Tablas de salida](#tablas-de-salida)
-- [Añadir rondas](#añadir-rondas)
-- [Estructura](#estructura)
-
-## Requisitos
-
-- Linux.
-- conda o mamba. Las versiones de las herramientas están fijadas en `environment.yml`.
+Pipeline reproducible para analizar datos de secuenciación masiva (NGS) de un SELEX de aptámeros con cualquier número de rondas. Parte de los FASTQ de cada ronda y llega a una tabla de recuentos normalizados, a comparaciones entre rondas y a las trayectorias de cada secuencia (cuáles ganan o pierden relevancia).
 
 ## Instalación
+
+Requiere Linux y conda o mamba. Las versiones de las herramientas están fijadas en `environment.yml`.
 
 ```bash
 mamba env create -f environment.yml
@@ -35,108 +20,96 @@ conda activate aptamers
 
 ## Uso
 
-1. Copiar los FASTQ de cada librería a `data/raw/`, con los nombres `{muestra}_R1_001.fastq.gz` y `{muestra}_R2_001.fastq.gz`.
-2. Añadir una línea por librería a `config/samples.tsv`. El nombre de la muestra debe coincidir con el prefijo de los archivos:
+1. Copiar los FASTQ de cada librería a `data/`, con los nombres `{muestra}_R1_001.fastq.gz` y `{muestra}_R2_001.fastq.gz`.
+2. Añadir una línea por librería a `config/samples.tsv`. El nombre debe coincidir con el prefijo de los archivos y cada ronda solo puede aparecer una vez:
 
    ```text
    sample          round
-   APT4-03_S3      7
-   APT4-04_S4      10
+   TURBO_R1_S2     1
+   TURBO_R2_S3     2
    ```
 
-3. Revisar los parámetros en `config/config.yaml` (ver [Parámetros](#parámetros)).
-4. Simular y ejecutar:
+   Las columnas opcionales `fwd` y `rc_rev` permiten usar otros cebadores en una librería concreta. Si se dejan vacías, se usan los de `config.yaml`.
+
+3. Ajustar los [parámetros](#parámetros) en `config/config.yaml`.
+4. Ejecutar siempre desde la raíz del proyecto:
 
    ```bash
-   snakemake -s workflow/Snakefile -n      # simulacro: muestra qué se ejecutaría
+   snakemake -s workflow/Snakefile -n      # simulacro
    snakemake -s workflow/Snakefile -c4     # ejecución con 4 núcleos
    ```
 
-> [!NOTE]
-> Los comandos se lanzan siempre desde la raíz del proyecto. El objetivo por defecto (`rule all`) genera la comparación entre las dos rondas indicadas en `compare` dentro de `config.yaml`.
+Para añadir rondas, se repiten los pasos 1 y 2 y se vuelve a ejecutar. Todas las tablas y figuras las incorporan sin cambiar el código. Al arrancar se comprueba `samples.tsv`, y el pipeline se detiene con un mensaje claro si hay muestras o rondas repetidas o si se pide comparar una ronda que no existe.
 
-## Pasos del pipeline
+## Pasos
 
 ```mermaid
 flowchart LR
-    A["FASTQ
-    R1 y R2"] --> B["merge
-    vsearch"]
-    B --> C["trim
-    cutadapt"]
-    C --> D["filter_reads
-    cutadapt"]
-    D --> E["collapse
-    vsearch"]
-    E --> F["counts_long
-    pandas"]
-    F --> G["compare_rounds
-    pandas"]
-    G --> H[("enrichment
-    a vs b")]
-```
+    A[FASTQ<br/>R1 y R2] --> B[merge<br/>vsearch]
+    B --> C[trim<br/>cutadapt]
+    C --> D[filter_reads<br/>cutadapt]
+    D --> E[collapse<br/>vsearch]
+    E --> F[counts_long<br/>pandas]
+    E --> G[compare_rounds<br/>pandas]
+    E --> H[trajectories<br/>pandas]
+    E --> I[read_tracking<br/>pandas]
+    H --> J[plot_trajectories<br/>matplotlib]
+````
 
-| Paso | Regla | Herramienta | Salida |
-|---|---|---|---|
-| 1. Unir R1 y R2 | `merge` | vsearch | `results/manual/02_merge/` |
-| 2. Recortar cebadores | `trim` | cutadapt | `results/manual/03_trim/` |
-| 3. Filtrar por longitud y N | `filter_reads` | cutadapt | `results/manual/04_filter/` |
-| 4. Colapsar y contar | `collapse` | seqkit y vsearch | `results/manual/05_count/` |
-| 5. Tabla en formato largo | `counts_long` | pandas | `results/tables/counts_long.tsv` |
-| 6. Comparar dos rondas | `compare_rounds` | pandas | `results/tables/enrichment_{a}_vs_{b}.tsv` |
-
-> [!NOTE]
-> El control de calidad inicial (FastQC y MultiQC) se hace aparte, antes del pipeline.
+| Regla | Herramienta | Salida |
+|---|---|---|
+| `merge`: une R1 y R2 | vsearch | `results/manual/02_merge/` |
+| `trim`: recorta cebadores | cutadapt | `results/manual/03_trim/` |
+| `filter_reads`: filtra por longitud y N | cutadapt | `results/manual/04_filter/` |
+| `collapse`: colapsa y cuenta | seqkit, vsearch | `results/manual/05_count/` |
+| `counts_long`: recuentos y RPM de todas las rondas | pandas | `results/tables/counts_long.tsv` |
+| `compare_rounds`: cambio entre parejas de rondas | pandas | `results/tables/enrichment_{a}_vs_{b}.tsv` |
+| `trajectories`: trayectorias de todas las rondas | pandas, matplotlib | `results/tables/trajectories*.tsv`, `results/figures/` |
+| `read_tracking`: lecturas que quedan tras cada paso | pandas | `results/tables/read_tracking.tsv` |
 
 ## Parámetros
 
-Todos viven en `config/config.yaml`, y ninguna regla lleva valores escritos dentro.
-
 ```yaml
-merge:
-  min_overlap: 15
-  max_diffs: 5
-  allow_stagger: true
-trim:
-  fwd: CCGTGACTTAGGTCCAAG
-  rc_rev: TTGCGCATAAGCCTAACC
-  error_rate: 0.12
-filter:
-  min_len: 38
-  max_len: 42
-  max_n: 0
+merge:   {min_overlap: 15, max_diffs: 5, allow_stagger: true}
+trim:    {fwd: CCGTGACTTAGGTCCAAG, rc_rev: TTGCGCATAAGCCTAACC, error_rate: 0.12}
+filter:  {min_len: 38, max_len: 42, max_n: 0}
 compare:
-  round_a: 7
-  round_b: 10
-  min_count: 10
+  pairs:                # parejas de rondas; también vale la palabra consecutive
+    - [0, 10]
+    - [7, 10]
+  min_count: 10         # recuento mínimo en alguna de las dos rondas
   pseudocount: 1
+trajectory:
+  min_count: 10         # se sigue toda secuencia que lo alcanza en alguna ronda
+  pseudocount: 1
+  min_rounds: 3         # rondas mínimas con la secuencia detectada
+  trend_slope: 0.25     # pendiente mínima de log2(RPM) por ronda
+  spearman_min: 0.5     # monotonía mínima (Spearman con la ronda)
+  top_n: 20             # secuencias en las tablas y figuras de ganadoras y perdedoras
 ```
 
-## Tablas de salida
+## Resultados
 
-| Tabla | Contenido |
+Cada tabla `enrichment` está ordenada por `log2fc`, con desempate por recuento y por secuencia para que el resultado sea idéntico en cada ejecución.
+
+En `trajectories.tsv` cada secuencia recibe una categoría:
+
+| Categoría | Criterio |
 |---|---|
-| `counts_long.tsv` | Una fila por secuencia y librería, con las columnas `sequence`, `sample`, `round`, `count`, `total_reads` y `rpm` |
-| `enrichment_{a}_vs_{b}.tsv` | Columnas `sequence`, `count_a`, `count_b`, `rpm_a`, `rpm_b`, `log2fc` y `absent_a` |
+| `rising` / `falling` | Pendiente de log2(RPM) por ronda de al menos `trend_slope` (positiva o negativa) con tendencia monótona |
+| `transient` | Máximo en una ronda intermedia, al menos el doble que en la primera y la última |
+| `sporadic` | Detectada en menos de `min_rounds` rondas |
+| `stable` | El resto |
 
-`enrichment_{a}_vs_{b}.tsv` incluye solo las secuencias con al menos `min_count` lecturas en alguna de las dos rondas y está ordenada por `log2fc`, con desempate por recuento y por secuencia para que el resultado sea idéntico en cada ejecución.
-
-> [!NOTE]
-> Las secuencias ausentes en la ronda `a` llevan `absent_a = True`, y su cociente es un mínimo y no un valor medido.
-
-## Añadir rondas
-
-1. Copiar los FASTQ nuevos a `data/raw/`.
-2. Añadir sus líneas a `config/samples.tsv`.
-3. Ejecutar de nuevo. La tabla en formato largo incorpora las rondas nuevas sin cambiar el código.
+`trajectory_gainers.tsv` y `trajectory_losers.tsv` recogen las secuencias que más ganan y pierden relevancia. Hay una sola librería por ronda y no hay réplicas, así que el análisis mide el ruido de muestreo pero no la variabilidad entre repeticiones del experimento.
 
 ## Estructura
 
 ```text
-.
+ht-selex-pipeline
 ├── config/      tabla de muestras y parámetros
 ├── workflow/    Snakefile, reglas (rules/) y scripts propios (scripts/)
-├── data/raw/    FASTQ originales
+├── data/        FASTQ originales
 ├── results/     salidas de cada paso
 └── logs/        registros de cada ejecución
 ```
